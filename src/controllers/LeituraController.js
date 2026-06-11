@@ -1,62 +1,43 @@
-const leituraService = require('../services/LeituraService');
-
-// CONTROLLER / CAMADA HTTP
-// O Controller recebe requisições HTTP e devolve respostas HTTP.
-// Ele não deve conter regra de banco de dados.
+﻿const LeituraService = require('../services/LeituraService');
 class LeituraController {
-  async listar(req, res, next) {
+  async getAll(req, res, next) {
     try {
-      const resultado = await leituraService.listar(req.query);
+      const resultado = await LeituraService.listarLeituras(req.query);
       return res.status(200).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+    } catch (error) { next(error); }
   }
-
-  async buscarPorId(req, res, next) {
+  async getById(req, res, next) {
     try {
-      const resultado = await leituraService.buscarPorId(req.params.id);
-      return res.status(200).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+      const { id } = req.params;
+      const leitura = await LeituraService.obterPorId(id);
+      return res.status(200).json({ success: true, data: leitura });
+    } catch (error) { next(error); }
   }
-
-  async criar(req, res, next) {
+  async create(req, res, next) {
     try {
-      const resultado = await leituraService.criar(req.body);
-      return res.status(201).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+      const novaLeitura = await LeituraService.criarLeitura(req.body);
+      return res.status(201).json({ success: true, message: 'Leitura criada com sucesso.', data: novaLeitura });
+    } catch (error) { next(error); }
   }
-
-  async atualizar(req, res, next) {
+  async update(req, res, next) {
     try {
-      const resultado = await leituraService.atualizar(req.params.id, req.body);
-      return res.status(200).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+      const { id } = req.params;
+      const leituraAtualizada = await LeituraService.atualizarLeitura(id, req.body);
+      return res.status(200).json({ success: true, message: 'Leitura updated com sucesso.', data: leituraAtualizada });
+    } catch (error) { next(error); }
   }
-
-  async remover(req, res, next) {
+  async delete(req, res, next) {
     try {
-      const resultado = await leituraService.remover(req.params.id);
-      return res.status(200).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+      const { id } = req.params;
+      await LeituraService.deletarLeitura(id);
+      return res.status(200).json({ success: true, message: `Leitura com ID ${id} excluída com sucesso.` });
+    } catch (error) { next(error); }
   }
-
-  async removerTodas(req, res, next) {
+  async deleteAll(req, res, next) {
     try {
-      const resultado = await leituraService.removerTodas();
-      return res.status(200).json(resultado);
-    } catch (error) {
-      return next(error);
-    }
+      await LeituraService.limparTodasLeituras();
+      return res.status(200).json({ success: true, message: 'Todos os registros de leituras foram limpos com sucesso.' });
+    } catch (error) { next(error); }
   }
 }
-
 module.exports = new LeituraController();

@@ -1,39 +1,26 @@
-const express = require('express');
-const leituraRoutes = require('./leituraRoutes');
-
+﻿const express = require('express');
 const router = express.Router();
-
-// Rota inicial do prefixo /api.
-// Ao acessar http://localhost:3000/api, o usuário recebe um resumo das rotas disponíveis.
+const leituraRoutes = require('./leituraRoutes');
+require('dotenv').config();
 router.get('/', (req, res) => {
-  return res.status(200).json({
-    message: 'Bem-vindo à API de leituras.',
-    description: 'Use as rotas abaixo para testar a aplicação.',
-    routes: {
-      health: 'GET /api/health',
-      listarLeituras: 'GET /api/leituras',
-      buscarLeituraPorId: 'GET /api/leituras/:id',
-      criarLeitura: 'POST /api/leituras',
-      atualizarLeitura: 'PUT /api/leituras/:id',
-      removerLeitura: 'DELETE /api/leituras/:id',
-      removerTodasAsLeituras: 'DELETE /api/leituras'
-    },
-    popularTabela: {
-      importarSemLimpar: 'npm run import:csv',
-      limparEImportarDoZero: 'npm run import:csv:clear'
-    }
+  res.status(200).json({
+    success: true,
+    message: 'API Base EM está ativa e operando.',
+    descricao: 'Monitoramento de Leituras de Estações Ambientais',
+    banco_dados: process.env.DB_NAME || 'db_em',
+    rotas_principais: { raiz_api: '/api', saude: '/api/health', recurso_leituras: '/api/leituras' }
   });
 });
-
-// Rota simples para verificar se a API está ligada.
-router.get('/health', (req, res) => {
-  return res.status(200).json({
-    status: 'ok',
-    message: 'API de leituras em execução.'
+router.get('/api', (req, res) => {
+  res.status(200).json({
+    success: true,
+    rotas_disponiveis: [
+      { metodo: 'GET', rota: '/', descricao: 'Metadados da API' },
+      { metodo: 'GET', rota: '/api/health', descricao: 'Status de saúde do sistema' },
+      { metodo: 'GET', rota: '/api/leituras', descricao: 'Listagem paginada' }
+    ]
   });
 });
-
-// Todas as rotas da entidade leitura ficam agrupadas aqui.
-router.use('/leituras', leituraRoutes);
-
+router.get('/api/health', (req, res) => { res.status(200).json({ status: 'ok', timestamp: new Date() }); });
+router.use('/api/leituras', leituraRoutes);
 module.exports = router;

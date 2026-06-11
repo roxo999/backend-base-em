@@ -1,11 +1,8 @@
-// Converte texto para número aceitando vírgula ou ponto decimal.
-// Isso ajuda quando o CSV vem com valores como "25,7" em vez de "25.7".
-function parseNumber(value) {
-  if (value === null || value === undefined || value === '') {
-    return NaN;
-  }
-
-  return Number(String(value).replace(',', '.'));
+﻿function parseNumber(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value === 'number') return value;
+  const sanitized = value.toString().replace(',', '.').trim();
+  const parsed = parseFloat(sanitized);
+  return isNaN(parsed) ? null : parsed;
 }
-
 module.exports = parseNumber;

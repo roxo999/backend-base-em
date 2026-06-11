@@ -1,37 +1,35 @@
-require('dotenv').config();
-const app = require('./app');
-const ensureDatabaseExists = require('./config/ensureDatabase');
+﻿const app = require('./app');
+const ensureDatabase = require('./config/ensureDatabase');
 const sequelize = require('./config/database');
-require('./models/Leitura');
+require('dotenv').config();
 
 const PORT = process.env.PORT || 3000;
 
-async function startServer() {
+async function executa_server() {
   try {
-    // Antes de conectar no banco da aplicação, garantimos que ele exista.
-    // Se o banco db_em ainda não existir, ele será criado automaticamente.
-    await ensureDatabaseExists();
-
-    // Testa a conexão com o PostgreSQL já usando o banco da aplicação.
+    console.log('Iniciando rotina de checagem do ecossistema...');
+    
+    // 1. Garante a existência física do banco de dados db_em no PostgreSQL
+    await ensureDatabase();
+    
+    // 2. Autentica e Sincroniza o Sequelize ORM com as tabelas do banco
     await sequelize.authenticate();
-    console.log('Conexão com PostgreSQL realizada com sucesso.');
-
-    // Cria ou ajusta a tabela de acordo com o Model, se necessário.
-    // Em produção, o ideal é usar migrations. Para aula inicial, sync é mais simples.
-    await sequelize.sync();
-    console.log('Modelos sincronizados com o banco.');
-
+    console.log('[Sequelize ORM] Conexão estabelecida com sucesso.');
+    
+    await sequelize.sync({ force: false });
+    console.log('[Sequelize ORM] Modelos mapeados e sincronizados.');
+    
+    // 3. Inicializa o escutador de requisições HTTP do Express
     app.listen(PORT, () => {
-      console.log(`API rodando em http://localhost:${PORT}`);
-      console.log(`Rota raiz: http://localhost:${PORT}`);
-      console.log(`Resumo da API: http://localhost:${PORT}/api`);
-      console.log(`Health check: http://localhost:${PORT}/api/health`);
-      console.log(`Leituras: http://localhost:${PORT}/api/leituras`);
+      console.log(`==================================================`);
+      console.log(` API Operante com sucesso na porta: ${PORT}`);
+      console.log(` URL Local: http://localhost:${PORT}`);
+      console.log(`==================================================`);
     });
   } catch (error) {
-    console.error('Erro ao iniciar a aplicação:', error.message);
+    console.error('Falha crítica na inicialização do ecossistema:', error);
     process.exit(1);
   }
 }
 
-startServer();
+executa_server();

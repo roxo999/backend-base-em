@@ -1,15 +1,7 @@
-// Middleware centralizado de tratamento de erros.
-// Isso evita repetir try/catch detalhado em todas as rotas.
-function errorHandler(error, req, res, next) {
-  const statusCode = error.statusCode || 500;
-
-  if (process.env.NODE_ENV !== 'test') {
-    console.error('Erro capturado pelo middleware:', error.message);
-  }
-
-  return res.status(statusCode).json({
-    error: error.message || 'Erro interno do servidor.'
-  });
+﻿function errorHandler(err, req, res, next) {
+  const statusCode = err.statusCode || 500;
+  const message = err.message || 'Ocorreu um erro interno inesperado no servidor.';
+  console.error(`[Erro Centralizado] [${req.method}] ${req.originalUrl} -> Status: ${statusCode} | Mensagem: ${message}`);
+  return res.status(statusCode).json({ success: false, message: message });
 }
-
 module.exports = errorHandler;

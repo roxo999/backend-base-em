@@ -1,9 +1,5 @@
-// Middleware chamado quando nenhuma rota combina com a URL solicitada.
-function notFoundHandler(req, res) {
-  return res.status(404).json({
-    error: 'Rota não encontrada.',
-    path: req.originalUrl
-  });
+﻿const ApiError = require('../utils/ApiError');
+function notFoundHandler(req, res, next) {
+  next(ApiError.anyNotFound(`Rota solicitada inexistente: [${req.method}] ${req.originalUrl}`));
 }
-
 module.exports = notFoundHandler;
